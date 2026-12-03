@@ -6,7 +6,8 @@
   'use strict';
 
   // ── Helpers ──
-  const $ = (sel, ctx = document) => ctx.querySelector(sel);   const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 
   function formatDate(dateStr) {
     const d = new Date(dateStr);
@@ -26,35 +27,12 @@
   }
 
   // ── Image Loading ──
-  function loadImagesFromFolder(folder, maxAttempts = 50) {
-    return new Promise(resolve => {
-        const images = [];
-        let current = 1;
-        let consecutiveFails = 0;
-
-        function tryNext() {
-            if (current > maxAttempts || consecutiveFails >= 3) {
-                resolve(images);
-                return;
-            }
-            const img = new Image();
-            const path = `images/${folder}/${current}.jpg`;
-            img.onload = function() {
-                images.push(path);
-                consecutiveFails = 0;
-                current++;
-                tryNext();
-            };
-            img.onerror = function() {
-                consecutiveFails++;
-                current++;
-                tryNext();
-            };
-            img.src = path;
-        }
-
-        tryNext();
-    });
+  // 예전에는 사진을 1장씩 순서대로 "전부 다운로드"해서 있는지 확인한 뒤에야 화면에 그렸어요.
+  // 이제는 config.js의 개수로 경로만 만들고, 실제 다운로드는 화면에 가까워질 때 브라우저가 해요.
+  function imagePaths(folder, count) {
+    const paths = [];
+    for (let i = 1; i <= count; i++) paths.push(`images/${folder}/${i}.jpg`);
+    return paths;
   }
 
   // ── Toast ──
@@ -148,21 +126,10 @@
     initScrollAnimations();
     initModal();
 
-    // Show loading state for image-dependent sections
-    showLoadingState();
-
-    // Load images asynchronously
-    const [storyImages, galleryImages] = await Promise.all([
-      loadImagesFromFolder('story'),
-      loadImagesFromFolder('gallery')
-    ]);
-
-    // Render image-dependent sections
-    buildStoryImages(storyImages);
-    buildGallery(galleryImages);
-
-    // Remove loading state
-    hideLoadingState();
+    // Render image sections immediately (no pre-download)
+    const counts = c.imageCount || {};
+    buildStoryImages(imagePaths('story', counts.story || 0));
+    buildGallery(imagePaths('gallery', counts.gallery || 0));
 
     // Re-observe newly added elements for scroll animations
     reobserveAnimations();
@@ -187,7 +154,6 @@
   function buildHero(c, dateInfo, timeText) {
     const heroImg = $('.hero-image');
     if (heroImg) {
-      heroImg.src = 'images/hero/1.jpg';
       heroImg.alt = `${c.groom.name} & ${c.bride.name}`;
     }
 
@@ -345,7 +311,7 @@
 
     container.innerHTML = storyImages.map((src, i) =>
       `<div class="story-image-item">
-        <img src="${src}" alt="Our story ${i + 1}" loading="lazy">
+        <img src="${src}" alt="Our story ${i + 1}" loading="lazy" decoding="async">
       </div>`
     ).join('');
   }
@@ -371,7 +337,7 @@
     function renderImages(count) {
       grid.innerHTML = images.slice(0, count).map((src, i) =>
         `<div class="gallery-item" data-index="${i}">
-          <img src="${src}" alt="Gallery photo ${i + 1}" loading="lazy">
+          <img src="${src}" alt="Gallery photo ${i + 1}" loading="lazy" decoding="async">
         </div>`
       ).join('');
     }
@@ -506,7 +472,6 @@
       tel.innerHTML = `<a href="tel:${c.wedding.tel}">${c.wedding.tel}</a>`;
     }
     if (mapImg) {
-      mapImg.src = 'images/location/1.jpg';
       mapImg.alt = `${c.wedding.venue} 약도`;
     }
 
@@ -587,8 +552,12 @@
       { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
     );
 
-    $$('.fade-in').forEach(el => scrollObserver.observe(el));   }    function reobserveAnimations() {     if (!scrollObserver) return;     $$
-('.fade-in:not(.visible)').forEach(el => scrollObserver.observe(el));
+    $$('.fade-in').forEach(el => scrollObserver.observe(el));
+  }
+
+  function reobserveAnimations() {
+    if (!scrollObserver) return;
+    $$('.fade-in:not(.visible)').forEach(el => scrollObserver.observe(el));
   }
 
   // ── Init ──

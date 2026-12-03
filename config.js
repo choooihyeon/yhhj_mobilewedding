@@ -3,6 +3,14 @@ const CONFIG = {
   // ── 초대장 열기 ──
   useCurtain: false,  // 초대장 열기 화면 사용 여부 (true: 사용, false: 바로 본문 표시)
 
+  // ── 사진 개수 ──
+  // images/gallery, images/story 폴더에 1.jpg, 2.jpg ... 순서로 넣은 사진 개수
+  // 사진을 추가하거나 빼면 이 숫자만 바꿔주세요.
+  imageCount: {
+    gallery: 9,
+    story: 2
+  },
+
   // ── 메인 (히어로) ──
   groom: {
     name: "신현종",

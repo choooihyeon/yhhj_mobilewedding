@@ -9,12 +9,13 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2월 21일 (일) 오후3시 20분">
   <meta property="og:description" content="루이비스컨벤션 웨딩홀">
-  <meta property="og:image" content="images/og/1.jpg">
+  <meta property="og:url" content="https://choooihyeon.github.io/yhhj_mobilewedding/">
+  <meta property="og:image" content="https://choooihyeon.github.io/yhhj_mobilewedding/images/og/1.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="900">
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <!-- 메인 사진을 가장 먼저 받도록 미리 요청 -->
+  <link rel="preload" as="image" href="images/hero/1.jpg" fetchpriority="high">
 
   <!-- Pretendard CDN -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -36,7 +37,7 @@
 
   <!-- ====== Hero ====== -->
   <section class="hero">
-    <img class="hero-image" src="" alt="Wedding photo" loading="eager">
+    <img class="hero-image" src="images/hero/1.jpg" alt="Wedding photo" fetchpriority="high" width="1115" height="2000">
     <div class="hero-overlay">
       <div class="hero-names"></div>
       <div class="hero-date"></div>
@@ -132,7 +133,7 @@
       <div class="location-tel"></div>
     </div>
     <div class="location-map-image">
-      <img src="" alt="약도" loading="lazy">
+      <img src="images/location/1.jpg" alt="약도" loading="lazy" decoding="async" width="1179" height="714">
     </div>
     <div class="location-actions">
       <button type="button" id="btn-copy-address">
@@ -219,7 +220,7 @@
 </div>
 
 <!-- Scripts -->
-<script src="config.js"></script>
-<script src="script.js"></script>
+<script src="config.js" defer></script>
+<script src="script.js" defer></script>
 </body>
 </html>
